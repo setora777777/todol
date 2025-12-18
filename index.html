@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<title>To Do List</title>
+
+<style>
+    :root{
+        --light-text:#000;
+        --dark-text:#fff;
+        --light-box:rgba(255,255,255,0.7);
+        --dark-box:rgba(0,0,0,0.5);
+        --edit:#f2b632;
+        --delete:#ff5252;
+    }
+
+    body{
+        margin:0;
+        padding:0;
+        height:100vh;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        font-family:Arial;
+        background-size:cover;
+        background-position:center;
+        background-repeat:no-repeat;
+        transition:0.4s;
+    }
+
+
+    body.light{ color:var(--light-text); }
+    body.dark{  color:var(--dark-text); }
+
+   
+    #modeBtn{
+        position:absolute;
+        top:20px;
+        right:20px;
+        padding:10px 15px;
+        border:none;
+        border-radius:8px;
+        cursor:pointer;
+    }
+
+    .box{
+        width:330px;
+        padding:20px;
+        border-radius:15px;
+        text-align:center;
+        backdrop-filter:blur(6px);
+        transition:0.3s;
+    }
+
+    body.light .box{ background:var(--light-box); }
+    body.dark  .box{ background:var(--dark-box); }
+
+    input{
+        width:70%;
+        padding:8px;
+        border-radius:6px;
+        border:1px solid #ccc;
+        outline:none;
+    }
+
+    #addBtn{
+        padding:8px 12px;
+        border:none;
+        border-radius:6px;
+        cursor:pointer;
+        background:#4CAF50;
+        color:white;
+    }
+
+    ul{ padding:0; margin-top:20px; list-style:none; }
+
+    .todo-item{
+        background:rgba(255,255,255,0.5);
+        margin-bottom:10px;
+        padding:8px;
+        border-radius:8px;
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+    }
+
+    body.dark .todo-item{
+        background:rgba(0,0,0,0.4);
+    }
+
+    .text{
+        flex:1;
+    }
+
+    .buttons button{
+        border:none;
+        border-radius:6px;
+        padding:6px 8px;
+        cursor:pointer;
+        color:white;
+        margin-left:5px;
+    }
+
+    .edit{ background:var(--edit); }
+    .delete{ background:var(--delete); }
+
+</style>
+</head>
+
+<body class="light">
+
+
+<button id="modeBtn">Dark Mode</button>
+
+
+<div class="box">
+    <h2>To Do List</h2>
+
+    <input id="todoInput" placeholder="Vazifa yozing...">
+    <button id="addBtn">Qo‘shish</button>
+
+    <ul id="todoList"></ul>
+</div>
+
+
+<script>
+  
+    const lightBg = "url('https://www.nasdaq.com/sites/acquia.prod/files/gobankingrates/los-angeles-daybreak-iStock-13698146931.jpg')";
+    const darkBg  = "url('https://images.wallpaperscraft.com/image/single/city_night_city_buildings_217909_1920x1080.jpg')";
+
+    const body = document.body;
+    const modeBtn = document.getElementById("modeBtn");
+    const input = document.getElementById("todoInput");
+    const addBtn = document.getElementById("addBtn");
+    const list = document.getElementById("todoList");
+
+    let editing = null; 
+
+    function applyLight(){
+        body.classList.add("light");
+        body.classList.remove("dark");
+        body.style.backgroundImage = lightBg;
+        modeBtn.textContent = "Dark Mode";
+    }
+
+    function applyDark(){
+        body.classList.add("dark");
+        body.classList.remove("light");
+        body.style.backgroundImage = darkBg;
+        modeBtn.textContent = "Light Mode";
+    }
+
+    modeBtn.onclick = () => {
+        if(body.classList.contains("dark")) applyLight();
+        else applyDark();
+    };
+
+
+    applyLight();
+
+
+    input.addEventListener("keydown", (e)=>{
+        if(e.key === "Enter"){
+            if(editing) saveEdit();
+            else addTodo();
+        }
+    });
+
+    addBtn.onclick = () => {
+        if(editing) saveEdit();
+        else addTodo();
+    };
+
+
+    function addTodo(){
+        let text = input.value.trim();
+        if(text === "") return;
+
+        let li = document.createElement("li");
+        li.className = "todo-item";
+
+        let span = document.createElement("span");
+        span.className = "text";
+        span.textContent = text;
+
+        let btns = document.createElement("div");
+        btns.className = "buttons";
+
+
+        let editBtn = document.createElement("button");
+        editBtn.className = "edit";
+        editBtn.innerHTML = "✏️";
+        editBtn.onclick = () => startEdit(li, span);
+
+   
+        let delBtn = document.createElement("button");
+        delBtn.className = "delete";
+        delBtn.textContent = "X";
+        delBtn.onclick = () => li.remove();
+
+        btns.appendChild(editBtn);
+        btns.appendChild(delBtn);
+
+        li.appendChild(span);
+        li.appendChild(btns);
+        list.appendChild(li);
+
+        input.value = "";
+        input.focus();
+    }
+
+
+    function startEdit(li, span){
+        editing = li;
+        input.value = span.textContent;
+        addBtn.textContent = "Saqlash";
+        input.focus();
+    }
+
+
+    function saveEdit(){
+        let newText = input.value.trim();
+        if(newText === "") return;
+
+        let span = editing.querySelector(".text");
+        span.textContent = newText;
+
+        editing = null;
+        input.value = "";
+        addBtn.textContent = "Qo‘shish";
+    }
+
+</script>
+</body>
+</html>
